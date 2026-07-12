@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -1100,80 +1100,79 @@
     }
   });
  
-
-
 document.getElementById('studentLoginForm')?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const email = document.getElementById('loginEmail').value;
-  const password = document.getElementById('loginPassword').value;
-  try {
-    const response = await fetch('https://vercel.app/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await response.json();
-    if (response.ok) {
-      alert('🔓 تم تسجيل الدخول بنجاح!');
-      document.getElementById('registerBox').style.display = 'none';
-      document.getElementById('loginBox').style.display = 'none';
-      document.getElementById('dashboardBox').style.display = 'block';
-      document.getElementById('dashStudentName').innerText = data.user.fullName;
-      document.getElementById('dashStudentEmail').innerText = data.user.email;
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
 
-      // ====== جلب الكورسات الحية وتفعيل المشغل السينمائي الداخلي ======
-      const coursesResponse = await fetch('https://vercel.app/api/courses');
-      const coursesData = await coursesResponse.json();
-      
-      const coursesList = document.querySelector('#dashboardBox ul');
-      if (coursesList && coursesData.length > 0) {
-        coursesList.innerHTML = ''; // مسح الكورسات القديمة الثابتة
-        coursesData.forEach(course => {
-          const li = document.createElement('li');
-          li.style.marginBottom = '15px';
-          li.innerHTML = `
-            <strong style="color: #00bcd4; font-size: 16px;">${course.title}</strong>
-            <p style="color: #94a3b8; margin: 5px 0 0 0; font-size: 14px;">${course.description}</p>
-            <a href="#" class="play-video-link" data-url="${course.videoUrl}" data-title="${course.title}" style="color: #a855f7; font-size: 13px; text-decoration: none; display: inline-block; margin-top: 5px; cursor: pointer;">📺 اضغط هنا لتشغيل الدرس داخل المنصة</a>
-          `;
-          coursesList.appendChild(li);
+    try {
+        const response = await fetch('https://vercel.app', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
         });
 
-        // كود التحكم بالنقر لتشغيل الفيديو سينمائياً
-        document.querySelectorAll('.play-video-link').forEach(link => {
-          link.addEventListener('click', (event) => {
-            event.preventDefault();
-            let origUrl = link.getAttribute('data-url');
-            const videoTitle = link.getAttribute('data-title');
-            
-            // تحويل رابط يوتيوب العادي إلى رابط Embed صالح للـ iframe
-            if (origUrl.includes('watch?v=')) {
-              origUrl = origUrl.replace('watch?v=', 'embed/');
-            } else if (origUrl.includes('youtu.be/')) {
-              origUrl = origUrl.replace('youtu.be/', '://youtube.com');
-            }
+        const data = await response.json();
 
-            // تشغيل وإظهار الصندوق السينمائي
-            const playerBox = document.getElementById('videoPlayerBox');
-            const iframe = document.getElementById('videoIframe');
-            const titleText = document.getElementById('playingVideoTitle');
-            
-            if (playerBox && iframe && titleText) {
-              iframe.src = origUrl;
-              titleText.innerText = '📺 جاري تشغيل: ' + videoTitle;
-              playerBox.style.display = 'block'; // إظهار المشغل
-              playerBox.scrollIntoView({ behavior: 'smooth' }); // النزول التلقائي للمشغل
+        if (response.ok) {
+            alert('تم تسجيل الدخول بنجاح 🎉');
+            document.getElementById('registerBox').style.display = 'none';
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('dashboardBox').style.display = 'block';
+            document.getElementById('dashStudentName').innerText = data.user.fullName;
+            document.getElementById('dashStudentEmail').innerText = data.user.email;
+
+            const coursesResponse = await fetch('https://vercel.app/api/courses');
+            const coursesData = await coursesResponse.json();
+
+            const coursesList = document.querySelector('#dashboardBox ul');
+            if (coursesList && coursesData.length > 0) {
+                coursesList.innerHTML = '';
+                coursesData.forEach(course => {
+                    const li = document.createElement('li');
+                    li.style.marginBottom = '15px';
+                    li.innerHTML = `
+                        <strong style="color: #00bcd4; font-size: 16px;">${course.title}</strong>
+                        <p style="color: #94a3b8; margin: 5px 0 0 0; font-size: 14px;">${course.description}</p>
+                        <a href="#" class="play-video-link" data-url="${course.videoUrl}" data-title="${course.title}" style="color: #a855f7; font-size: 13px; text-decoration: none; display: inline-block; margin-top: 5px; cursor: pointer;">📺 اضغط هنا لتشغيل الدرس داخل المنصة</a>
+                    `;
+                    coursesList.appendChild(li);
+                });
+
+                document.querySelectorAll('.play-video-link').forEach(link => {
+                    link.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        let origUrl = link.getAttribute('data-url');
+                        const videoTitle = link.getAttribute('data-title');
+
+                        if (origUrl.includes('watch?v=')) {
+                          origUrl = origUrl.replace('watch?v=', 'embed/');
+                        } else if (origUrl.includes('youtu.be/')) {
+                          origUrl = origUrl.replace('youtu.be/', '://youtube.com');
+                        }
+
+                        const playerBox = document.getElementById('videoPlayerBox');
+                        const iframe = document.getElementById('videoIframe');
+                        const titleText = document.getElementById('playingVideoTitle');
+
+                        if (playerBox && iframe && titleText) {
+                          iframe.src = origUrl;
+                          titleText.innerText = '📺 جاري تشغيل: ' + videoTitle;
+                          playerBox.style.display = 'block';
+                          playerBox.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    });
+                });
             }
-          });
-        });
-      }
-    } else {
-      alert('❌ فشل الدخول: ' + (data.msg || 'بيانات خاطئة'));
+        } else {
+            alert(data.message || 'خطأ في البريد الإلكتروني أو كلمة المرور');
+        }
+    } catch (error) {
+        console.error('حدث خطأ أثناء الاتصال بالخادم:', error);
+        alert('❌ خطأ: تأكد من تشغيل سيرفر الباك آند!');
     }
-  } catch (error) {
-    alert('❌ خطأ: تأكد من تشغيل سيرفر الباك آند!');
-  }
 });
+
 tById('logoutBtn')?.addEventListener('click', () => {
     document.getElementById('dashboardBox').style.display = 'none';
     document.getElementById('registerBox').style.display = 'block';
